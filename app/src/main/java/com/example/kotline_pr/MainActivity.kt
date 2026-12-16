@@ -38,7 +38,16 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject lateinit var eventManager: EventManager
+    @Inject
+    lateinit var eventManager: EventManager
+
+    // Add any unimplemented routes here.
+    // They will automatically display NotFoundScreen.
+    private val unimplementedRoutes = listOf(
+        Routes.STATISTICS,
+        Routes.FORGOT_PASSWORD,
+        // Add more routes here in the future.
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,44 +60,43 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val navController = rememberNavController()
-                    val snackbarHostState = remember { SnackbarHostState() }
-
-                    // Listen for global snackbar events
+                    val snackbarHostState = remember {
+                        SnackbarHostState()
+                    }
+                    // Listen for global snackbar events.
                     LaunchedEffect(Unit) {
                         eventManager.snackbarMessage.collect { message ->
                             snackbarHostState.showSnackbar(message)
                         }
                     }
-
-                    // Wrap NavHost in a Scaffold for the Snackbar
                     Scaffold(
-                        snackbarHost = { SnackbarHost(snackbarHostState) }
+                        snackbarHost = {
+                            SnackbarHost(snackbarHostState)
+                        }
                     ) { paddingValues ->
+
                         NavHost(
                             navController = navController,
                             startDestination = Routes.SPLASH,
-                            modifier = Modifier.padding(paddingValues)
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(paddingValues)
                         ) {
                             composable(Routes.SPLASH) {
                                 SplashScreen(navController)
                             }
-
                             composable(Routes.SIGN_IN) {
                                 SignInScreen(navController)
                             }
-
                             composable(Routes.SIGN_UP) {
                                 SignUpScreen(navController)
                             }
-
                             composable(Routes.SURVEY_LIST) {
                                 SurveyListScreen(navController)
                             }
-
                             composable(Routes.SURVEY_CREATE) {
                                 SurveyCreateScreen(navController)
                             }
-
                             composable(
                                 route = Routes.SURVEY_DETAIL,
                                 arguments = listOf(
@@ -96,12 +104,11 @@ class MainActivity : ComponentActivity() {
                                         type = NavType.StringType
                                     }
                                 )
-                            ) { _ ->
+                            ) {
                                 SurveyDetailScreen(
                                     navController = navController
                                 )
                             }
-
                             composable(
                                 route = Routes.SURVEY_UPDATE,
                                 arguments = listOf(
@@ -109,47 +116,43 @@ class MainActivity : ComponentActivity() {
                                         type = NavType.StringType
                                     }
                                 )
-                            ) { _ ->
+                            ) {
                                 SurveyUpdateScreen(
-                                    navController = navController,
+                                    navController = navController
                                 )
                             }
-
                             composable(Routes.PROFILE) {
                                 ProfileScreen(navController)
                             }
-
                             composable(Routes.PROFILE_UPDATE) {
                                 ProfileUpdateScreen(navController)
                             }
-                            composable(
-                                route = "{wildcardRoute}",
-                                arguments = listOf(navArgument("wildcardRoute") { type = NavType.StringType })
-                            ) { backStackEntry ->
-                                val missingRoute = backStackEntry.arguments?.getString("wildcardRoute")
-                                val knownRoutes = listOf(
-                                    Routes.SPLASH,
-                                    Routes.SIGN_IN,
-                                    Routes.SIGN_UP,
-                                    Routes.SURVEY_LIST,
-                                    Routes.SURVEY_CREATE,
-                                    Routes.SURVEY_DETAIL,
-                                    Routes.SURVEY_UPDATE,
-                                    Routes.PROFILE,
-                                    Routes.PROFILE_UPDATE
-                                )
-                                if (missingRoute in knownRoutes) {
-                                    // Do nothing, let the NavHost handle it if route is known
-                                } else {
+                            // Automatically register every route
+                            // in unimplementedRoutes.
+                            unimplementedRoutes.forEach { route ->
+                                composable(route = route) {
                                     NotFoundScreen(
                                         navController = navController,
-                                        missingRoute = missingRoute
+                                        missingRoute = route
                                     )
                                 }
                             }
+                            composable(
+                                route = Routes.NOT_FOUND,
+                                arguments = listOf(
+                                    navArgument("missingRoute") {
+                                        type = NavType.StringType
+                                    }
+                                )
+                            ) { backStackEntry ->
 
-                         /* end here */
-
+                                NotFoundScreen(
+                                    navController = navController,
+                                    missingRoute = backStackEntry
+                                        .arguments
+                                        ?.getString("missingRoute")
+                                )
+                            }
                         }
                     }
                 }

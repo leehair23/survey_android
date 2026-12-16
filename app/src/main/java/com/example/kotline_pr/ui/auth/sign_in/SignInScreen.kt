@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 
 @Composable
@@ -125,18 +126,32 @@ fun SignInScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Forgot Password
+            Text(
+                text = "Forgot Password?",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
+                ),
+                modifier = Modifier.clickable {
+                    navController.navigate(Routes.FORGOT_PASSWORD)
+                }
+            )
+
+            // Sign Up
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Don't have an account? ",
                     style = MaterialTheme.typography.bodyMedium
                 )
+
                 Text(
                     text = "Sign Up",
                     style = MaterialTheme.typography.bodyMedium.copy(
@@ -149,7 +164,6 @@ fun SignInScreen(
                 )
             }
         }
-
 
     }
 }

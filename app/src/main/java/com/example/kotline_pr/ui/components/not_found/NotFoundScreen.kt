@@ -25,6 +25,31 @@ fun NotFoundScreen(
     navController: NavController,
     missingRoute: String? = null
 ) {
+    // Authentication-related unimplemented routes.
+    // Add more authentication routes here in the future.
+    val authRoutes = setOf(
+        Routes.FORGOT_PASSWORD,
+    )
+
+    val isAuthRoute = missingRoute in authRoutes
+
+    // Determine the return destination.
+    val backRoute = if (isAuthRoute) {
+        Routes.SIGN_IN
+    } else {
+        Routes.SURVEY_LIST
+    }
+
+    // Determine the button label.
+    val backButtonText = if (isAuthRoute) {
+        "Back to Sign In"
+    } else {
+        "Back to Survey List"
+    }
+
+    // Format the route name for display.
+    val pageName = missingRoute?.replace("_", " ")
+
     Scaffold { paddingValues ->
         Column(
             modifier = Modifier
@@ -38,16 +63,20 @@ fun NotFoundScreen(
                 text = "🚧",
                 style = MaterialTheme.typography.displayLarge
             )
+
             Spacer(modifier = Modifier.height(16.dp))
+
             Text(
                 text = "Under Construction",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
+
             Spacer(modifier = Modifier.height(8.dp))
+
             Text(
-                text = if (missingRoute != null) {
-                    "The page '$missingRoute' is not available yet."
+                text = if (pageName != null) {
+                    "The page '$pageName' is not available yet."
                 } else {
                     "This feature is coming soon."
                 },
@@ -55,19 +84,36 @@ fun NotFoundScreen(
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = {
-                    // Navigate back to the survey list
-                    navController.navigate(Routes.SURVEY_LIST) {
-                        // Clear the backstack so back button doesn't lead to a loop
-                        popUpTo(Routes.SURVEY_LIST) { inclusive = true }
+                    // Return to the existing destination if possible.
+                    val popped = navController.popBackStack(
+                        route = backRoute,
+                        inclusive = false
+                    )
+
+                    // If the destination is not in the back stack,
+                    // navigate to it and clear previous destinations.
+                    if (!popped) {
+                        navController.navigate(
+                            if (isAuthRoute) Routes.SIGN_IN
+                            else Routes.SPLASH
+                        ) {
+                            popUpTo(navController.graph.id) {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
             ) {
-                Text("Back to Survey List")
+                Text(backButtonText)
             }
         }
     }

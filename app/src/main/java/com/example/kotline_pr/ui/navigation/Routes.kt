@@ -14,6 +14,10 @@ object Routes {
     const val STATISTICS = "statistics"
     const val PROFILE = "profile"
     const val PROFILE_UPDATE = "profile_update"
+    const val NOT_FOUND = "not_found/{missingRoute}"
+    const val FORGOT_PASSWORD = "forgot_password"
+    fun notFound(route: String) = "not_found/${android.net.Uri.encode(route)}"
+
 
     // Helper functions to build the actual URL
     fun surveyDetail(id: String) = "survey_detail/$id"
